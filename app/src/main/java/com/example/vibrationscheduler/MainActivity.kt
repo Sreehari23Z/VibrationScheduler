@@ -18,15 +18,19 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -72,10 +76,16 @@ class ScheduleViewModel(context: Context) : ViewModel() {
         }
     }
 
+    fun deleteSchedule(context: Context, scheduleId: Long) {
+        schedules.removeIf { it.id == scheduleId }
+        ScheduleStorage.saveSchedules(context, schedules)
+        scheduleAlarms(context)
+    }
+
     fun scheduleAlarms(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, VibrationReceiver::class.java).apply {
-            action = "com.example.vibrationscheduler.ACTION_VIBRATE"
+            action = "com.example.vibrationScheduler.ACTION_VIBRATE"
         }
 
         schedules.forEach { schedule ->
@@ -125,8 +135,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             VibrationSchedulerTheme {
                 val context = LocalContext.current
-                val viewModel: ScheduleViewModel = viewModel(factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-                    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                val viewModel: ScheduleViewModel = viewModel(factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
                         return ScheduleViewModel(context) as T
                     }
                 })
@@ -154,18 +165,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun checkAndRequestPermissions(context: Context) {
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         if (!notificationManager.isNotificationPolicyAccessGranted) {
             val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
             startActivity(intent)
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (!Settings.System.canWrite(context)) {
-                val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
-                intent.data = android.net.Uri.parse("package:" + context.packageName)
-                startActivity(intent)
+        if (!Settings.System.canWrite(context)) {
+            val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
+                data = "package:${context.packageName}".toUri()
             }
+            startActivity(intent)
         }
     }
 }
@@ -249,7 +259,7 @@ fun AddScheduleScreen(navController: NavHostController, viewModel: ScheduleViewM
     var name by remember { mutableStateOf(existingSchedule?.name ?: "") }
     var startTime by remember { mutableStateOf(existingSchedule?.startTime ?: LocalTime.of(9, 0)) }
     var endTime by remember { mutableStateOf(existingSchedule?.endTime ?: LocalTime.of(17, 0)) }
-    var selectedDays by remember { mutableStateOf(existingSchedule?.selectedDays ?: setOf<String>()) }
+    var selectedDays by remember { mutableStateOf(existingSchedule?.selectedDays ?: emptySet()) }
     var showStartTimePicker by remember { mutableStateOf(false) }
     var showEndTimePicker by remember { mutableStateOf(false) }
     var expandedRepeat by remember { mutableStateOf(false) }
@@ -291,6 +301,16 @@ fun AddScheduleScreen(navController: NavHostController, viewModel: ScheduleViewM
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    if (existingSchedule != null) {
+                        IconButton(onClick = {
+                            viewModel.deleteSchedule(context, scheduleId)
+                            navController.popBackStack()
+                        }) {
+                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red)
+                        }
                     }
                 }
             )
@@ -383,7 +403,7 @@ fun AddScheduleScreen(navController: NavHostController, viewModel: ScheduleViewM
                 onClick = {
                     val newSchedule = VibrationSchedule(
                         id = existingSchedule?.id ?: System.currentTimeMillis(),
-                        name = if (name.isBlank()) "Untitled" else name,
+                        name = name.ifBlank { "Untitled" },
                         startTime = startTime,
                         endTime = endTime,
                         selectedDays = selectedDays,
