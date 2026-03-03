@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Smartphone body slanted -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M52.5,33.5l-13.4,4.9c-2.3,0.8 -3.5,3.4 -2.6,5.7l13.6,37.3c0.8,2.3 3.4,3.5 5.7,2.6l13.4,-4.9c2.3,-0.8 3.5,-3.4 2.6,-5.7L58.2,36.1C57.3,33.8 54.8,32.6 52.5,33.5zM64.7,69.5l-13.4,4.9l-11.2,-30.7l13.4,-4.9L64.7,69.5z"/>
+    <!-- Left vibration lines -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M33,48c-3.1,3.1 -5,7.2 -5,11.8s1.9,8.7 5,11.8l2.4,-2.4c-2.4,-2.4 -3.8,-5.7 -3.8,-9.4s1.4,-7 3.8,-9.4L33,48z"/>
+    <path
+        android:fillColor="#000000"
+        android:pathData="M28,43c-4.5,4.5 -7.3,10.5 -7.3,16.5s2.8,12 7.3,16.5l2.4,-2.4c-3.8,-3.8 -6.1,-8.6 -6.1,-14.1s2.3,-10.3 6.1,-14.1L28,43z"/>
+    <!-- Right vibration lines -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M75,36c2.4,2.4 3.8,5.7 3.8,9.4s-1.4,7 -3.8,9.4l2.4,2.4c3.1,-3.1 5,-7.2 5,-11.8s-1.9,-8.7 -5,-11.8L75,36z"/>
+    <path
+        android:fillColor="#000000"
+        android:pathData="M80,31c4.5,4.5 7.3,10.5 7.3,16.5s-2.8,12 -7.3,16.5l-2.4,-2.4c3.8,-3.8 6.1,-8.6 6.1,-14.1s-2.3,-10.3 -6.1,-14.1L80,31z"/>
+</vector>
